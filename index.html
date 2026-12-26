@@ -25,9 +25,9 @@
     #position { position:absolute; left:28px; top:72px; }
     #positionNum { font-size:44px; }
     #positionNum sup { font-size:16px; }
-    #controls { position:absolute; left:0; right:0; bottom:18px; display:none; justify-content:space-between; padding:0 18px; pointer-events:none; }
+    #controls { position:absolute; left:0; right:0; bottom:max(18px, env(safe-area-inset-bottom)); display:none; justify-content:space-between; padding:0 18px; pointer-events:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.8)); }
     .cluster { display:flex; gap:10px; pointer-events:auto; }
-    .touch { width:66px; height:66px; border-radius:50%; border:2px solid rgba(255,255,255,.35); background:rgba(8,12,16,.42); backdrop-filter:blur(4px); color:white; font-size:24px; }
+    .touch { width:72px; height:72px; border-radius:50%; border:3px solid rgba(255,255,255,.75); background:rgba(8,12,16,.78); backdrop-filter:blur(5px); color:white; font-size:26px; font-weight:900; box-shadow:inset 0 0 18px rgba(255,255,255,.08), 0 4px 14px rgba(0,0,0,.55); }
     .touch:active { background:rgba(255,83,20,.7); transform:scale(.94); }
     #start { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(90deg,rgba(3,7,12,.88),rgba(3,7,12,.18),rgba(3,7,12,.88)); pointer-events:auto; }
     #start h1 { margin:0; font-size:clamp(48px,8vw,106px); line-height:.78; letter-spacing:-3px; text-align:center; font-style:italic; text-transform:uppercase; }
@@ -41,7 +41,7 @@
     .finishCard h2 { font-size:70px; margin:0 0 8px; font-style:italic; }
     .finishCard p { font-family:Arial,sans-serif; letter-spacing:3px; }
     .finishCard button { border:0; background:#ff5411; color:white; padding:14px 24px; font-family:Arial,sans-serif; font-weight:900; }
-    @media (max-width:700px),(pointer:coarse) { #controls{display:flex} #speed{bottom:106px} #timer{bottom:106px} #position{top:64px} .topbar{top:14px;left:16px;right:16px}.raceinfo{gap:12px}.brand{font-size:15px}.value{font-size:18px} #speedNum{font-size:50px} }
+    @media (max-width:700px),(pointer:coarse) { #controls{display:flex} #speed{bottom:max(108px, calc(108px + env(safe-area-inset-bottom)))} #timer{bottom:max(108px, calc(108px + env(safe-area-inset-bottom)))} #position{top:64px} .topbar{top:14px;left:16px;right:16px}.raceinfo{gap:12px}.brand{font-size:15px}.value{font-size:18px} #speedNum{font-size:52px}.touch{border-color:#fff} }
   </style>
 </head>
 <body>
@@ -66,16 +66,16 @@ function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[
 function line(x1,y1,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function format(ms){const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,n=Math.floor(ms%1000);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(n).padStart(3,'0')}`}
 function drawBuilding(x,y,w,h,lights){ctx.fillStyle='#10151a';ctx.fillRect(x,y-w*0.02,w,h);ctx.fillStyle='#171d23';ctx.fillRect(x+w*.08,y,w*.84,h);ctx.fillStyle='#69727a';for(let yy=y+14;yy<y+h-8;yy+=18)for(let xx=x+10;xx<x+w-8;xx+=12)if(((xx+yy+lights)%7)<3){ctx.fillStyle='#c7b58a';ctx.fillRect(xx,yy,5,7)}}
-function car(x,y,s,color,player=false){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(0,24,38,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=player?'#d9dde0':'#181b1f';ctx.beginPath();ctx.moveTo(-28,-22);ctx.lineTo(28,-22);ctx.lineTo(36,23);ctx.lineTo(-36,23);ctx.closePath();ctx.fill();ctx.fillStyle=player?'#e44b12':color;ctx.fillRect(-33,-18,66,9);ctx.fillStyle='#11161a';ctx.fillRect(-22,-12,44,20);ctx.fillStyle='#26343d';ctx.fillRect(-18,-9,36,13);ctx.fillStyle='#090b0d';ctx.fillRect(-31,4,12,25);ctx.fillRect(19,4,12,25);ctx.fillStyle='#ffcf70';ctx.fillRect(-28,17,9,4);ctx.fillRect(19,17,9,4);ctx.restore()}
+function car(x,y,s,color,player=false){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(0,24,38,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=player?'#eef0ef':'#181b1f';ctx.beginPath();ctx.moveTo(-28,-22);ctx.lineTo(28,-22);ctx.lineTo(36,23);ctx.lineTo(-36,23);ctx.closePath();ctx.fill();ctx.fillStyle=player?'#ff6419':color;ctx.fillRect(-35,-22,70,12);ctx.fillStyle='#11161a';ctx.fillRect(-22,-12,44,20);ctx.fillStyle='#1d3545';ctx.fillRect(-20,-11,40,16);ctx.fillStyle='#090b0d';ctx.fillRect(-31,4,12,25);ctx.fillRect(19,4,12,25);ctx.fillStyle='#ffcf70';ctx.fillRect(-28,17,9,4);ctx.fillRect(19,17,9,4);ctx.restore()}
 function draw(){const horizon=H*.38,roadBottom=H*1.08;ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#8ba0ad');sky.addColorStop(.7,'#bcc7cb');sky.addColorStop(1,'#d9aa77');ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon+5);ctx.fillStyle='#87959c';ctx.fillRect(0,horizon-3,W,4);
 // distant skyline
 for(let i=0;i<18;i++){let bw=35+(i*37%55),bh=35+(i*53%115),bx=i*(W/17)-20;drawBuilding(bx,horizon-bh,bw,bh,i)}
 // road and shoulders
-poly([[W*.5,horizon],[W*.5,horizon],[W*1.15,roadBottom],[W*-0.15,roadBottom]],'#17191a');
+poly([[W*.5,horizon],[W*.5,horizon],[W*1.15,roadBottom],[W*-0.15,roadBottom]],'#151719');
 const bend=Math.sin(progress*.018)*W*.08+roadX;
-poly([[W*.5,horizon],[W*.5,horizon],[W*.57+bend*.3,roadBottom],[W*.43+bend*.3,roadBottom]],'#2d3031');
+poly([[W*.5,horizon],[W*.5,horizon],[W*.57+bend*.3,roadBottom],[W*.43+bend*.3,roadBottom]],'#373b3d');
 // curved road edges
-line(W*.5,horizon,W*.43+bend*.3,roadBottom,'#e8e8df',12);line(W*.5,horizon,W*.57+bend*.3,roadBottom,'#e8e8df',12);
+line(W*.5,horizon,W*.43+bend*.3,roadBottom,'#fffdf4',16);line(W*.5,horizon,W*.57+bend*.3,roadBottom,'#fffdf4',16);
 // lane and red-white curb segments
 for(let i=0;i<22;i++){let t=i/22;let y=horizon+(roadBottom-horizon)*t*t;let half=W*(.035+.45*t*t);let cx=W*.5+bend*(t-.12);if(i%2===0){line(cx-half,y,cx-half, y+(roadBottom-horizon)/22,'#ff4a12',Math.max(2,half*.08));line(cx+half,y,cx+half,y+(roadBottom-horizon)/22,'#f1f1ea',Math.max(2,half*.08))}}
 // center dashed line
@@ -85,7 +85,7 @@ for(let i=0;i<7;i++){let t=i/7,y=horizon+(roadBottom-horizon)*t*t,half=W*(.035+.
 // rivals
 rivals.forEach((r,i)=>{let rel=(r.progress-progress*.015)%180;if(rel<0)rel+=180;let t=Math.max(0,1-rel/180);if(t>.04&&t<1){let y=horizon+(roadBottom-horizon)*t*t*.8,cx=W*.5+bend*(t-.12)+r.lane*(W*.1*t);car(cx,y,.42+t*.5,r.color)}});
 // player
-car(W*.5+roadX*.55,H*.76,1.15,'#e44b12',true);}
+car(W*.5+roadX*.55,H*.76,W<700?1.48:1.28,'#ff6419',true);}
 function update(dt){if(running&&!counting&&!finished){const accel=(keys.ArrowUp||keys.w||keys.gas)?1:0,brake=(keys.ArrowDown||keys.s||keys.brake)?1:0,steer=((keys.ArrowLeft||keys.a||keys.left)?-1:0)+((keys.ArrowRight||keys.d||keys.right)?1:0);speed+=accel*120*dt-speed*.42*dt;speed-=brake*170*dt;speed=Math.max(0,Math.min(240,speed));roadX+=steer*speed*.0024*dt*(W/900);roadX=Math.max(-W*.20,Math.min(W*.20,roadX));progress+=speed*dt*.035;rivals.forEach((r,i)=>{r.progress+= (70+i*12)*dt*.018});let now=performance.now();document.getElementById('lapTime').textContent=format(now-lapStart);document.getElementById('speedNum').textContent=String(Math.round(speed)).padStart(3,'0');document.getElementById('gear').textContent=speed<5?'N':Math.min(6,Math.floor(speed/42)+1);if(progress>=lap*420){lap++;lapStart=now;if(lap>totalLaps){finished=true;running=false;document.getElementById('finishTime').textContent='TOTAL TIME '+format(now-startTime);document.getElementById('finish').style.display='grid'}}document.getElementById('lap').textContent=Math.min(lap,totalLaps)+' / '+totalLaps}}
 let last=performance.now();function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventEvent?.()});addEventListener('keyup',e=>keys[e.key]=false);
